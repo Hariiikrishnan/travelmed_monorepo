@@ -30,6 +30,7 @@ const COUNTRY_OPTIONS = [
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 interface Quote {
+  lines?: Array<{ productId: string; name: string; unitPrice: number; quantity: number; lineTotal: number }>;
   subtotal: number;
   discount: number;
   coupon: { code: string; type: string; value: number } | null;
@@ -562,7 +563,7 @@ export default function CheckoutPage() {
                               </button>
                             </div>
                             <span className="text-sm font-bold text-heading tabular-nums">
-                              ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                              ₹{(quote?.lines?.find((l) => l.productId === item.id)?.lineTotal ?? item.price * item.quantity).toLocaleString('en-IN')}
                             </span>
                           </div>
                         </div>
