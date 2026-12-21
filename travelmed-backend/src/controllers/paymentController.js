@@ -99,3 +99,40 @@ export const verifyPayment = async (req, res, next) => {
     next(err);
   }
 };
+
+/**
+ * Razorpay Webhook handler: reconciles payments even if the buyer closes the
+ * browser before /verify runs. Verifies x-razorpay-signature against the raw body.
+ */
+export const handleRazorpayWebhook = async (req, res, next) => {
+  try {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      throw new AppError('Razorpay webhook secret is not configured.', 503);
+    }
+
+    const signature = req.get('x-razorpay-signature');
+    if (!signature || !req.rawBody) {
+      throw new BadRequestError('Missing Razorpay webhook signature.');
+    }
+
+    const expected = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(req.rawBody)
+      .digest('hex');
+
+    if (!safeEqual(expected, signature)) {
+      throw new BadRequestError('Invalid Razorpay webhook signature.');
+    }
+
+    const event = req.body?.event;
+    const paymentEntity = req.body?.payload?.payment?.entity;
+    if ((event === 'payment.captured' || event === 'order.paid') && paymentEntity?.order_id && paymentEntity?.id) {
+      await orderService.markOrderPaid(paymentEntity.order_id, paymentEntity.id);
+    }
+
+    res.status(200).json({ received: true });
+  } catch (err) {
+    next(err);
+  }
+};

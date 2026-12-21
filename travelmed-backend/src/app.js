@@ -25,6 +25,12 @@ dotenv.config();
 
 const app = express();
 
+// Trust first reverse proxy (Nginx / Cloudflare) for accurate client IP & rate limiting
+app.set('trust proxy', 1);
+
+// Health check for load balancers / Docker
+app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+
 // Global Middlewares
 app.use(helmet());
 const allowedOrigins = [
@@ -53,7 +59,13 @@ app.use(cors({
   },
   credentials: true
 }));
-app.use(express.json());
+app.use(express.json({
+  verify: (req, _res, buf) => {
+    if (req.originalUrl === '/api/payments/webhook') {
+      req.rawBody = buf;
+    }
+  },
+}));
 
 // Apply global rate limit
 app.use(globalLimiter);
