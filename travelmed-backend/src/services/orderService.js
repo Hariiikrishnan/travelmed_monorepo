@@ -3,6 +3,7 @@ import prisma from '../config/database.js';
 import { NotFoundError, BadRequestError } from '../utils/errors.js';
 import { priceCart } from './pricingService.js';
 import twilioService from './twilioService.js';
+import { sendOrderReceiptEmail } from './emailService.js';
 
 const newOrderId = () => 'TM-' + crypto.randomBytes(5).toString('hex').toUpperCase().slice(0, 8);
 const newTrackingNumber = () => 'TRK' + crypto.randomInt(100000000, 999999999);
@@ -132,6 +133,7 @@ export const markOrderPaid = async (razorpayOrderId, paymentId) => {
       `Thank you for your order! Your TravelMed order ${order.orderId} is confirmed. Estimated delivery: ${order.estimatedDelivery}.`
     );
   }
+  await sendOrderReceiptEmail(order);
   return order;
 };
 

@@ -17,6 +17,17 @@ services:
       - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
       - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
       - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-}
+      - SMTP_HOST=${SMTP_HOST:-smtp.resend.com}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER:-resend}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-TravelMed <sales@travelmed.org>}
+      - SELLER_NAME=${SELLER_NAME:-Travel Med}
+      - SELLER_EMAIL=${SELLER_EMAIL:-sales@travelmed.org}
+      - SELLER_PHONE=${SELLER_PHONE:-+91 81484 93389}
+      - SELLER_ADDRESS_LINE1=${SELLER_ADDRESS_LINE1:-}
+      - SELLER_ADDRESS_LINE2=${SELLER_ADDRESS_LINE2:-}
+      - SELLER_GSTIN=${SELLER_GSTIN:-}
     ports:
       - "5001:5000"
     networks:
