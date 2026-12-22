@@ -310,19 +310,19 @@ export const generateReceiptPdf = (order) =>
     }
 
     // ─── Trust Footer on Last Page ──────────────────────────────────────────────
-    const footerY = Math.max(y + 10, pageHeight - 58);
+    const footerY = Math.max(y + 10, pageHeight - 82);
     doc.moveTo(margin, footerY).lineTo(margin + contentWidth, footerY).strokeColor(BRAND.border).lineWidth(0.75).stroke();
     doc.fillColor(BRAND.muted).font('Helvetica').fontSize(8).text(
       `Need help? Contact ${seller.email} or ${seller.phone} · ${seller.website}`,
       margin,
-      footerY + 8,
-      { width: contentWidth, align: 'center' }
+      footerY + 10,
+      { width: contentWidth, align: 'center', lineBreak: false }
     );
     doc.font('Helvetica-Oblique').fontSize(7.5).text(
       'This is a computer-generated invoice and payment receipt. No physical signature is required.',
       margin,
-      footerY + 20,
-      { width: contentWidth, align: 'center' }
+      footerY + 23,
+      { width: contentWidth, align: 'center', lineBreak: false }
     );
 
     doc.end();
